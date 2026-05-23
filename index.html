@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عجلة الحظ - صالة العناية | Hall Care</title>
+    <style>
+        :root {
+            --bg-color: #f7e6d4;      /* اللون الكريمي الهادئ */
+            --primary-color: #8c6239; /* البني الداكن المعتمد للخطوط والعجلة */
+            --accent-color: #b07d53;  /* البني الفاتح للأزرار والجوائز */
+            --light-prize: #d9b48f;   /* اللون التناوبي الفاتح في العجلة */
+            --insta-color: #d62976;   /* لون إنستغرام الشهير */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* حاوية الصفحات */
+        .container {
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* ضبط أبعاد الشعار المرفق لـ Hall Care */
+        .logo {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* الأزرار الاحترافية */
+        .btn-main {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(176,125,83,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 80%;
+            display: inline-block;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(176,125,83,0.4);
+        }
+
+        .btn-main:disabled {
+            background-color: #b3b3b3 !important;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-insta {
+            background-color: var(--insta-color);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: bold;
+            text-decoration: none;
+            width: 80%;
+            box-sizing: border-box;
+        }
+
+        /* حقول إدخال البيانات */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: right;
+            width: 85%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0ceba;
+            border-radius: 12px;
+            background-color: #fffaf5;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: right;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* التحكم بالشاشات */
+        .screen {
+            display: none;
+        }
+
+        .active-screen {
+            display: block;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* العجلة الدوارة */
+        .wheel-outer-wrapper {
+            position: relative;
+            margin: 25px auto;
+            width: 310px;
+            height: 310px;
+        }
+
+        /* المثلث (المؤشر العلوي) */
+        .wheel-outer-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 24px solid var(--primary-color);
+            z-index: 10;
+        }
+
+        .wheel-canvas-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 4px 20px rgba(140,98,57,0.25);
+            overflow: hidden;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: block;
+            transform: rotate(0deg);
+            transition: transform 4s cubic-bezier(0.15, 0.75, 0.1, 1);
+        }
+
+        #resultMessage {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 20px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="WhatsApp Image 2026-03-05 at 12.12.45 PM.jpeg" alt="شعار صالة العناية" class="logo" onerror="this.src='logo.jpeg'">
+
+        <div id="screen1" class="screen active-screen">
+            <h1>مرحباً بك في سحب صالة العناية<br><span style="font-family: 'Georgia', serif; font-size: 18px; font-style: italic; color: var(--accent-color);">Spin & Win</span></h1>
+            
+            <div class="form-group">
+                <label for="username">الاسم الكريم:</label>
+                <input type="text" id="username" placeholder="أدخل اسمك الثلاثي">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">رقم الجوال:</label>
+                <input type="tel" id="phone" placeholder="05xxxxxxxx" maxlength="10">
+            </div>
+
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني (اختياري):</label>
+                <input type="email" id="email" placeholder="example@mail.com">
+            </div>
+            
+            <br>
+            <button class="btn-main" onclick="validateAndProceed()">التالي</button>
+        </div>
+
+        <div id="screen2" class="screen">
+            <h1>تابعنا على حساب إنستغرام<br>لتفعيل العجلة وبدء اللعب</h1>
+            <a href="https://instagram.com/YourCompanyAccount" target="_blank" class="btn-insta" onclick="unlockPlayButton()">📸 افتح الرابط وتابعنا هنا</a>
+            <br><br><br>
+            <button id="startPlayBtn" class="btn-main" disabled onclick="goToScreen(3)">إبدأ اللعب الآن</button>
+        </div>
+
+        <div id="screen3" class="screen">
+            <h1>أدر العجلة وحظاً موفقاً!</h1>
+            
+            <div class="wheel-outer-wrapper">
+                <div class="wheel-canvas-container">
+                    <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                </div>
+            </div>
+            
+            <button id="spinBtn" class="btn-main" onclick="triggerSpin()">تدوير العجلة 🎰</button>
+            <p id="resultMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة الجوائز الاحترافية المحددة للصالة
+        const prizes = [
+            'خصم 5%', 
+            'دهن مسك مجاني', 
+            'خصم 10%', 
+            'حظ أوفر', 
+            'خصم 15%', 
+            'تقسيمة 6 مللي', 
+            'خصم 20%', 
+            'تقسيمة 10 مللي'
+        ];
+
+        let isSpinning = false;
+        let userData = {};
+
+        // التنقل بين واجهات المستخدم
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.getElementById('screen' + num).classList.add('active-screen');
+            if(num === 3) {
+                renderCanvasWheel();
+            }
+        }
+
+        // التحقق من صحة حقول البيانات قبل العبور للإنستغرام
+        function validateAndProceed() {
+            const name = document.getElementById('username').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            if(!name || name.length < 3) {
+                alert('الرجاء إدخال اسمك بشكل صحيح.');
+                return;
+            }
+            if(!phone || phone.length < 9) {
+                alert('الرجاء إدخال رقم جوال صحيح.');
+                return;
+            }
+
+            // حفظ بيانات العميل لاستعمالها لاحقاً بالتسويق
+            userData = { name, phone, email };
+            console.log("بيانات العميل المحفوظة:", userData);
+
+            goToScreen(2);
+        }
+
+        // تفعيل زر الانتقال للعجلة بعد النقر على رابط المتابعة
+        function unlockPlayButton() {
+            const btn = document.getElementById('startPlayBtn');
+            btn.disabled = false;
+        }
+
+        // رسم العجلة الديناميكية بالـ Canvas لتكون النصوص واضحة ومائلة ومحاذية بدقة
+        function renderCanvasWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const numSegments = prizes.length;
+            const anglePerSeg = (2 * Math.PI) / numSegments;
+            const radius = canvas.width / 2;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < numSegments; i++) {
+                const startAngle = i * anglePerSeg;
+                const endAngle = startAngle + anglePerSeg;
+
+                // التناوب اللوني المتناسق مع ألوان الهوية
+                ctx.fillStyle = (i % 2 === 0) ? '#d9b48f' : '#8c6239';
+                
+                ctx.beginPath();
+                ctx.moveTo(radius, radius);
+                ctx.arc(radius, radius, radius - 6, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                // رسم خطوط الفصل الداخلية لإبراز المثلثات
+                ctx.strokeStyle = '#8c6239';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // إضافة النصوص بدوران ومحاذاة مركزية لكل قسم
+                ctx.save();
+                ctx.translate(radius, radius);
+                ctx.rotate(startAngle + anglePerSeg / 2);
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                // لون الخط يتغير تلقائياً ليظهر بوضوح حسب لون الخلفية
+                ctx.fillStyle = (i % 2 === 0) ? '#8c6239' : '#f7e6d4';
+                ctx.font = "bold 15px 'Segoe UI', Arial";
+                
+                // إزاحة النص قليلاً عن المركز ليكون متناسقاً
+                ctx.fillText(prizes[i], radius - 25, 0);
+                ctx.restore();
+            }
+
+            // إضافة الدائرة المركزية الجمالية الصغير في منتصف العجلة
+            ctx.beginPath();
+            ctx.arc(radius, radius, 22, 0, 2 * Math.PI);
+            ctx.fillStyle = '#f7e6d4';
+            ctx.strokeStyle = '#8c6239';
+            ctx.lineWidth = 4;
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // إطلاق عملية التدوير وحساب النتيجة العشوائية
+        function triggerSpin() {
+            if (isSpinning) return;
+
+            // حماية العجلة من التكرار بنفس المتصفح خلال اليوم
+            if (localStorage.getItem('hallCareSpun')) {
+                document.getElementById('resultMessage').innerText = "عذراً! لقد شاركت بالسحب اليوم بالفعل. \nعد إلينا غداً لفرصة جديدة ⏳";
+                disableSpinButton();
+                return;
+            }
+
+            isSpinning = true;
+            const canvas = document.getElementById('wheelCanvas');
+            
+            const totalSegments = prizes.length;
+            const degPerSeg = 360 / totalSegments;
+            
+            // اختيار عشوائي ذكي للفائز من المصفوفة
+            const winningIndex = Math.floor(Math.random() * totalSegments);
+            
+            // حساب الزوايا الرياضية الدقيقة لتتوقف النتيجة المختارة تحت السهم العلوي تماماً (زاوية 270 درجة)
+            const stopAngle = 270 - (winningIndex * degPerSeg) - (degPerSeg / 2);
+            const finalRotation = (360 * 6) + stopAngle; // 6 دورات كاملة لمنح تأثير حركي حماسي ومثير
+
+            canvas.style.transform = `rotate(${finalRotation}deg)`;
+
+            // معالجة النتيجة وإظهارها بعد توقف الأنيميشن تماماً (4 ثوانٍ)
+            setTimeout(() => {
+                const finalPrize = prizes[winningIndex];
+                const msgElement = document.getElementById('resultMessage');
+
+                if (finalPrize === 'حظ أوفر') {
+                    msgElement.innerHTML = `حظ أوفر المرة القادمة يا <strong>${userData.name}</strong>! 💜<br>نسعد بزيارتك ومحاولتك مجدداً غداً.`;
+                } else {
+                    msgElement.innerHTML = `تهانينا يا <strong>${userData.name}</strong>! 🎉<br>لقد ربحت معنا: <span style="color:#b07d53; font-size:20px;">${finalPrize}</span><br>كود تفعيل الجائزة الخاص بك: <strong>CARE2026</strong>`;
+                }
+
+                // حفظ الفوز بملفات الكوكيز المحلية لمنع اللعب المتكرر
+                localStorage.setItem('hallCareSpun', 'true');
+                disableSpinButton();
+                isSpinning = false;
+            }, 4000);
+        }
+
+        function disableSpinButton() {
+            const btn = document.getElementById('spinBtn');
+            btn.innerText = "Come Back Tomorrow";
+            btn.disabled = true;
+        }
+    </script>
+</body>
+</html>
